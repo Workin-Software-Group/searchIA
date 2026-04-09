@@ -1,33 +1,30 @@
-import os
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_classic.chains import ConversationChain
-from langchain_classic.memory import ConversationBufferMemory
-
+from langchain_groq import ChatGroq
+from langchain_community.chat_message_histories import ChatMessageHistory
+from langchain_core.runnables.history import RunnableWithMessageHistory
 from app.chains.prompts import prompt
+from app.config import settings
 
+store = {}
 
-def create_chain(session_id: str):
-    load_dotenv()
+def get_session_history(session_id: str):
+    if session_id not in store:
+        store[session_id] = ChatMessageHistory()
+    return store[session_id]
 
-    api_key = os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        raise ValueError("A variável GOOGLE_API_KEY não foi encontrada no arquivo .env")
-
-    llm = ChatGoogleGenerativeAI(
-        model="gemini-2.0-flash",
-        temperature=0.7,
-        max_tokens=800,
-        google_api_key=api_key
+def create_chain():
+    llm = ChatGroq(
+        model="llama-3.1-8b-instant",
+        api_key=settings.groq_api_key,
+        temperature=0.7
     )
 
-    memory = ConversationBufferMemory(return_messages=True)
+    chain = prompt | llm
 
-    chain = ConversationChain(
-        llm=llm,
-        memory=memory,
-        prompt=prompt,
-        verbose=True
+    chain_with_history = RunnableWithMessageHistory(
+        chain,
+        get_session_history,
+        input_messages_key="input",
+        history_messages_key="history"
     )
 
-    return chain
+    return chain_with_history
