@@ -1,10 +1,6 @@
 from fastapi import FastAPI
-from app.database.session import engine
-from app.models import conversation
 from app.routers import chat
 from fastapi.middleware.cors import CORSMiddleware
-
-conversation.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="searchIA",
