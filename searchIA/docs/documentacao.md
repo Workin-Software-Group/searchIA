@@ -1,6 +1,6 @@
 # searchIA
 
-Assistente de busca inteligente construido com FastAPI, LangChain, Groq e Supabase.
+Assistente de busca inteligente construido com FastAPI, LangChain, Groq e api_backend.
 
 ## Tecnologias
 
@@ -8,7 +8,7 @@ Assistente de busca inteligente construido com FastAPI, LangChain, Groq e Supaba
 - LangChain para orquestrar o prompt e o modelo
 - Groq com Llama 3.1 8B Instant para gerar as respostas
 - Pydantic Settings para carregar o `.env`
-- Supabase como unica fonte real de dados
+- api_backend como unica fonte real de dados
 
 ## Arquitetura
 
@@ -16,8 +16,9 @@ Assistente de busca inteligente construido com FastAPI, LangChain, Groq e Supaba
 App Flutter
     -> HTTP
 searchIA API
-    -> consulta prestadores e historico
-Supabase
+    -> consulta contexto e historico
+api_backend
+    -> banco de dados
     -> contexto para o LLM
 Groq API
 ```
@@ -37,12 +38,10 @@ searchIA/
 |   |   `-- chat.py
 |   |-- services/
 |   |   |-- chat_service.py
-|   |   `-- supabase_service.py
+|   |   `-- backend_service.py
 |   |-- chains/
 |   |   |-- chat_chain.py
 |   |   `-- prompts.py
-|   `-- database/
-|       `-- supabase_client.py
 `-- docs/
     `-- documentacao.md
 ```
@@ -53,36 +52,17 @@ Crie o arquivo `.env` na raiz de `searchIA/` com:
 
 ```env
 GROQ_API_KEY=sua-chave-groq
-SUPABASE_URL=https://seu-projeto.supabase.co
-SUPABASE_KEY=sua-chave-supabase
+BACKEND_API_URL=http://localhost:8000/api/v1
+# BACKEND_API_KEY=opcional-se-o-api-backend-configurar-SEARCHIA_API_KEY
 ```
 
-## Tabelas esperadas no Supabase
+## Integracao com api_backend
 
-### `prestadores`
+O searchIA nao acessa mais Supabase ou banco diretamente. Ele consome:
 
-Campos usados pela busca:
-
-- `nome`
-- `categoria`
-- `avaliacao`
-
-Campos opcionais exibidos no contexto:
-
-- `cidade`
-- `estado`
-- `telefone`
-- `descricao`
-- `servico`
-
-### `conversations`
-
-Campos usados pelo chat:
-
-- `session_id`
-- `role`
-- `content`
-- `created_at`
+- `POST /api/v1/ia/search-context`
+- `GET /api/v1/ia/conversations/{session_id}`
+- `POST /api/v1/ia/conversations/{session_id}/messages`
 
 ## Execucao
 
@@ -96,17 +76,17 @@ uvicorn app.main:app --reload
 
 Envia uma mensagem para o modelo. A API:
 
-- busca prestadores reais direto no Supabase
-- carrega o historico real da sessao no Supabase
-- salva a mensagem do usuario no Supabase
-- salva a resposta do assistente no Supabase
+- carrega contexto real vindo do api_backend
+- carrega o historico real da sessao no api_backend
+- salva a mensagem do usuario no api_backend
+- salva a resposta do assistente no api_backend
 
 ### `GET /chat/history/{session_id}`
 
-Retorna o historico da sessao direto da tabela `conversations` do Supabase.
+Retorna o historico da sessao consumido do api_backend.
 
 ## Observacoes
 
-- O projeto nao usa mais SQLite nem SQLAlchemy no fluxo principal.
+- O projeto nao usa mais SQLite, SQLAlchemy nem Supabase no fluxo principal.
 - O historico em memoria do LangChain foi removido.
-- Se o Supabase nao estiver configurado ou as tabelas nao existirem, a busca nao retorna dados reais.
+- Se o api_backend nao estiver disponivel, a busca nao retorna dados reais.

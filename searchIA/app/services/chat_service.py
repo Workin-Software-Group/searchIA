@@ -1,7 +1,7 @@
 from app.chains.chat_chain import create_chain
 from langchain_core.messages import AIMessage, HumanMessage
 
-from app.services.supabase_service import (
+from app.services.backend_service import (
     build_search_context,
     fetch_conversation_history,
     insert_conversation_message,
@@ -31,13 +31,13 @@ def chat(message: str, session_id: str) -> str:
     history = _build_langchain_history(session_id)
     insert_conversation_message(session_id=session_id, role="user", content=message)
 
-    supabase_context = build_search_context(message)
+    backend_context = build_search_context(message)
 
     response = chain.invoke(
         {
             "input": message,
             "history": history,
-            "supabase_context": supabase_context,
+            "backend_context": backend_context,
         }
     )
 
