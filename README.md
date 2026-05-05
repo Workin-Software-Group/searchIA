@@ -1,85 +1,37 @@
 # searchIA
 
-Assistente de busca inteligente construído com **FastAPI** + **LangChain**.
+O **searchIA** é um assistente de busca inteligente desenvolvido com **FastAPI**, **LangChain** e **Groq**, criado para consumir dados reais do backend da aplicação e transformar essas informações em respostas naturais, claras e contextualizadas.
 
-## Tecnologias
+Neste projeto, o `searchIA` não acessa o banco de dados diretamente. Toda a comunicação com dados reais, como prestadores, serviços e histórico de conversa, é feita por meio do **api_backend**, que centraliza a regra de negócio e a conexão com o banco. Assim, o `searchIA` atua como uma camada especializada em IA, responsável por interpretar a pergunta do usuário, buscar contexto no backend e gerar uma resposta útil com apoio do modelo de linguagem.
 
-- **FastAPI** — framework web para a camada de API
-- **LangChain** — orquestração de LLMs e memória de conversa
-- **Pydantic** — validação de dados e configuração
-- **SQLAlchemy** — ORM para persistência do histórico
-- **OpenAI / Anthropic** — modelo de linguagem (LLM)
+## Principais Recursos
+
+- API HTTP construída com **FastAPI**
+- Integração com **LangChain** para orquestração do prompt e histórico da conversa
+- Uso do **Groq** com modelo LLM para geração das respostas
+- Consumo do **api_backend** como fonte oficial de dados
+- Histórico de conversa persistido pelo backend
+- Busca contextual de prestadores e serviços
+- Arquitetura separada entre IA, backend e banco de dados
 
 ## Arquitetura
 
-```
-searchIA/
-├── .env                    # variáveis de ambiente (chaves de API, banco etc.)
-├── requirements.txt        # dependências do projeto
-└── app/
-    ├── main.py             # inicializa o FastAPI e registra os routers
-    ├── config.py           # lê o .env com Pydantic Settings
-    ├── routers/
-    │   └── chat.py         # rotas: POST /chat, GET /history
-    ├── schemas/
-    │   └── chat.py         # modelos Pydantic: ChatInput, ChatResponse
-    ├── services/
-    │   └── chat_service.py # ponte entre a API e o LangChain
-    ├── chains/
-    │   ├── chat_chain.py   # chain, memory e configuração do LLM
-    │   └── prompts.py      # templates de prompt
-    ├── models/
-    │   └── conversation.py # modelo SQLAlchemy para histórico
-    └── database/
-        └── session.py      # conexão e sessão com o banco de dados
-```
-
-## Fluxo de uma requisição
-
-```
-Cliente → FastAPI (router) → Service → LangChain (chain + memory) → LLM
-                                    ↓
-                              Banco de dados (histórico)
-```
-
-## Como rodar (próximos passos)
-
-### 1. Criar e ativar o ambiente virtual
-
-```bash
-python -m venv venv
-venv\Scripts\activate        # Windows
-source venv/bin/activate     # Linux / Mac
-```
-
-### 2. Instalar as dependências
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Configurar o `.env`
-
-```env
-OPENAI_API_KEY=sua-chave-aqui
-DATABASE_URL=sqlite:///./searchIA.db
-```
-
-### 4. Rodar o servidor
-
-```bash
-uvicorn app.main:app --reload
-```
-
-A API estará disponível em `http://localhost:8000`.  
-Documentação automática em `http://localhost:8000/docs`.
-
-## Status do projeto
-
-- [x] Estrutura de pastas criada
-- [ ] Dependências instaladas
-- [ ] Configuração do ambiente (`.env`)
-- [ ] Rotas da API implementadas
-- [ ] LangChain integrado
-- [ ] Banco de dados configurado
-- [ ] Testes
+```text
+App Flutter
+    -> searchIA API
+        -> api_backend
+            -> Banco de Dados
+        -> Groq / LLM
+Fluxo
+O usuário envia uma mensagem pelo app.
+O searchIA recebe a pergunta.
+O searchIA consulta o api_backend para obter dados reais e histórico.
+O contexto retornado pelo backend é enviado ao modelo de IA.
+A IA gera uma resposta em linguagem natural.
+O histórico da conversa é salvo pelo api_backend.
+Tecnologias
+FastAPI: criação da API do assistente
+LangChain: montagem do prompt e uso do histórico
+Groq: execução do modelo de linguagem
+Pydantic Settings: configuração via variáveis de ambiente
+api_backend: fonte oficial de dados e persistência
