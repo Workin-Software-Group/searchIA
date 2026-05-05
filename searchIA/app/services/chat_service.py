@@ -1,27 +1,52 @@
 from app.chains.chat_chain import create_chain
-from app.models.conversation import Conversation
-from sqlalchemy.orm import Session
+from langchain_core.messages import AIMessage, HumanMessage
+
+from app.services.backend_service import (
+    build_search_context,
+    fetch_conversation_history,
+    insert_conversation_message,
+)
 
 chain = create_chain()
 
-def chat(message: str, session_id: str, db: Session) -> str:
-    db.add(Conversation(session_id=session_id, role="user", content=message))
-    db.commit()
+
+def _build_langchain_history(session_id: str) -> list[HumanMessage | AIMessage]:
+    history = []
+
+    for item in fetch_conversation_history(session_id):
+        role = item.get("role")
+        content = item.get("content")
+        if not content:
+            continue
+
+        if role == "assistant":
+            history.append(AIMessage(content=content))
+        else:
+            history.append(HumanMessage(content=content))
+
+    return history
+
+
+def chat(message: str, session_id: str) -> str:
+    history = _build_langchain_history(session_id)
+    insert_conversation_message(session_id=session_id, role="user", content=message)
+
+    backend_context = build_search_context(message)
 
     response = chain.invoke(
-        {"input": message},
-        config={"configurable": {"session_id": session_id}}
+        {
+            "input": message,
+            "history": history,
+            "backend_context": backend_context,
+        }
     )
 
     content = response.content
 
-    db.add(Conversation(session_id=session_id, role="assistant", content=content))
-    db.commit()
+    insert_conversation_message(session_id=session_id, role="assistant", content=content)
 
     return content
 
-def get_history(session_id: str, db: Session):
-    return db.query(Conversation)\
-             .filter(Conversation.session_id == session_id)\
-             .order_by(Conversation.created_at)\
-             .all()
+
+def get_history(session_id: str):
+    return fetch_conversation_history(session_id)
