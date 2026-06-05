@@ -1,6 +1,7 @@
 # Define o formato dos dados que entram e saem da API.
 from pydantic import BaseModel
 from datetime import datetime
+from typing import Any
 
 class ChatInput(BaseModel):
     message: str
@@ -9,6 +10,12 @@ class ChatInput(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     session_id: str
+
+
+class ProviderSearchResponse(BaseModel):
+    response: str
+    session_id: str
+    providers: list[dict[str, Any]] = []
 
 class MessageHistory(BaseModel):
     role: str
