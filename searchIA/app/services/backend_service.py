@@ -49,7 +49,7 @@ def insert_conversation_message(session_id: str, role: str, content: str) -> Non
 
 
 def build_search_context(message: str) -> str:
-    data = _safe_request("POST", "/ia/search-context", json={"message": message})
+    data = fetch_search_context(message)
     if isinstance(data, dict) and data.get("context"):
         return str(data["context"])
 
@@ -57,3 +57,8 @@ def build_search_context(message: str) -> str:
         "Nao foi possivel consultar dados reais no api_backend agora. "
         "Use essa limitacao com transparencia na resposta."
     )
+
+
+def fetch_search_context(message: str) -> dict[str, Any]:
+    data = _safe_request("POST", "/ia/search-context", json={"message": message})
+    return data if isinstance(data, dict) else {}
