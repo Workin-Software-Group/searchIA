@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import chat
+from app.routers import chat, search
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -21,6 +21,7 @@ app.add_middleware(
 )
 
 app.include_router(chat.router)
+app.include_router(search.router)
 
 @app.get("/")
 def root():

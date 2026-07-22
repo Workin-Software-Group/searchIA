@@ -1,7 +1,16 @@
 services:
-  searchia-api:
-    build: .
-    ports:
-      - "8001:8000"
+  searchia:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: searchia-api
     env_file:
       - .env
+    environment:
+      BACKEND_API_URL: ${BACKEND_API_URL:-http://host.docker.internal:8000/api/v1}
+      BACKEND_API_KEY: ${BACKEND_API_KEY:-}
+    ports:
+      - "8001:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
