@@ -6,7 +6,7 @@ Assistente de busca inteligente construido com FastAPI, LangChain, Groq e api_ba
 
 - FastAPI para a API HTTP
 - LangChain para orquestrar o prompt e o modelo
-- Groq com Llama 3.1 8B Instant para gerar as respostas
+- Groq com `openai/gpt-oss-20b` para gerar as respostas (ver `docs/groq-gpt-oss-20b.md`)
 - Pydantic Settings para carregar o `.env`
 - api_backend como unica fonte real de dados
 

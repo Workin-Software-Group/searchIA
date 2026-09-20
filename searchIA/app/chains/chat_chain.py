@@ -4,7 +4,7 @@ from app.config import settings
 
 def create_chain():
     llm = ChatGroq(
-        model="llama-3.1-8b-instant",
+        model="openai/gpt-oss-20b",
         api_key=settings.groq_api_key,
         temperature=0.7
     )
