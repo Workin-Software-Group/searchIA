@@ -66,8 +66,10 @@ def search_providers(message: str, session_id: str) -> dict:
         {
             "input": (
                 f'O contratante pesquisou: "{message}". '
-                "Analise os prestadores reais do contexto e explique de forma curta "
-                "quais combinam melhor com a necessidade dele."
+                "Analise os prestadores reais do contexto. Comece com um resumo de "
+                "uma frase e depois apresente ate tres recomendacoes, uma por linha, "
+                "no formato '- Nome do prestador — motivo curto'. Use linguagem "
+                "simples, objetiva e nao use tabelas."
             ),
             "history": history,
             "backend_context": backend_context,

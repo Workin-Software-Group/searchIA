@@ -14,8 +14,8 @@ Assistente de busca inteligente construido com FastAPI, LangChain, Groq e api_ba
 
 ```text
 App Flutter
-    -> HTTP (porta 8001)
-searchIA API
+    -> api_backend (rotas /api/v1/assistant/*)
+    -> searchIA API (porta 8001)
     -> consulta contexto e historico
 api_backend
     -> banco de dados
@@ -120,6 +120,6 @@ Retorna o historico da sessao consumido do api_backend (maximo 30 mensagens).
 
 ## Observacoes
 
-- Modelo: Groq `llama-3.1-8b-instant` (temperature 0.7).
+- Modelo: Groq `openai/gpt-oss-20b` (temperature 0.7).
 - Se o api_backend nao estiver disponivel, a busca nao retorna dados reais de prestadores.
-- O app mobile configura `SEARCH_IA_BASE_URL` apontando para esta API (porta 8001).
+- O api_backend configura `SEARCHIA_BASE_URL` apontando para esta API. O app mobile nao acessa o searchIA diretamente.
