@@ -6,6 +6,8 @@ from typing import Any
 class ChatInput(BaseModel):
     message: str
     session_id: str = "default"
+    estado: str | None = None
+    cidade: str | None = None
 
 
 class RequestDraftInput(BaseModel):

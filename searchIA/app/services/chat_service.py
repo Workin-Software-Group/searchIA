@@ -51,11 +51,16 @@ def chat(message: str, session_id: str) -> str:
     return content
 
 
-def search_providers(message: str, session_id: str) -> dict:
+def search_providers(
+    message: str,
+    session_id: str,
+    estado: str | None = None,
+    cidade: str | None = None,
+) -> dict:
     history = _build_langchain_history(session_id)
     insert_conversation_message(session_id=session_id, role="user", content=message)
 
-    search_context = fetch_search_context(message)
+    search_context = fetch_search_context(message, estado=estado, cidade=cidade)
     backend_context = search_context.get("context") or (
         "Nao foi possivel consultar dados reais no api_backend agora. "
         "Use essa limitacao com transparencia na resposta."
@@ -66,8 +71,14 @@ def search_providers(message: str, session_id: str) -> dict:
         {
             "input": (
                 f'O contratante pesquisou: "{message}". '
-                "Analise os prestadores reais do contexto e explique de forma curta "
-                "quais combinam melhor com a necessidade dele."
+                "Analise os prestadores reais do contexto. Comece com um resumo de "
+                "uma frase e depois apresente ate tres recomendacoes, uma por linha, "
+                "no formato '- Nome — motivo pela bio, cidade e certificado'. "
+                "O motivo deve citar a cidade de atuacao e se ha certificado aprovado "
+                "para o servico. Se nao houver certificado, diga isso. Use somente a "
+                "bio, os servicos e os certificados do contexto. Se nao houver "
+                "prestador compativel, diga isso e nao invente nomes. Linguagem "
+                "simples, objetiva e sem tabelas."
             ),
             "history": history,
             "backend_context": backend_context,

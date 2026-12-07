@@ -9,4 +9,9 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 @router.post("/providers", response_model=ProviderSearchResponse)
 def providers(body: ChatInput):
-    return search_providers(body.message, body.session_id)
+    return search_providers(
+        body.message,
+        body.session_id,
+        estado=body.estado,
+        cidade=body.cidade,
+    )
