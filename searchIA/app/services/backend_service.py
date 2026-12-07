@@ -59,6 +59,15 @@ def build_search_context(message: str) -> str:
     )
 
 
-def fetch_search_context(message: str) -> dict[str, Any]:
-    data = _safe_request("POST", "/ia/search-context", json={"message": message})
+def fetch_search_context(
+    message: str,
+    estado: str | None = None,
+    cidade: str | None = None,
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {"message": message}
+    if estado:
+        payload["estado"] = estado
+    if cidade:
+        payload["cidade"] = cidade
+    data = _safe_request("POST", "/ia/search-context", json=payload)
     return data if isinstance(data, dict) else {}
